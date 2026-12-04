@@ -2,7 +2,7 @@
 
 ## What is this
 
-The Release Page Assistant uses Rovo to fill a release page in Confluence from Jira data. You copy the release template, run two Rovo commands, and check the result. It takes about 10 minutes.
+The Release Page Assistant uses Rovo to fill a release page in Confluence from Jira data. You run three Rovo commands (create the page, fill it, write the Release Note) and check the result. It takes about 10 minutes.
 
 ## What problem it solves
 
@@ -21,12 +21,21 @@ The assistant reads Jira directly, so the page matches the current state of the 
 | PROJECT | Jira project key | BTFM |
 | VERSION | Release version, as in the release ticket title | 1.11 |
 | RELEASE_TICKET | The release ticket's key (title "Release VERSION", label RetirementReleaseTicket) | BTFM-13034 |
+| PARENT_PAGE | Link to a **published** page the new page goes under (no `edit-v2` or `draftShareId` in it) | Link to your Release Demo page |
 
 ## Step-by-step guide
 
 The example uses Release 1.11. Replace the values with your own.
 
-**Step 1 – Create the page.** Open **Release Template v1.0** → **⋯** → **Copy**. Name it "Release 1.11 – DRAFT", pick where it goes, and click **Publish**.
+**Step 1 – Create the page.** In Rovo chat, paste:
+
+```
+Execute Release Doc Orchestrator v2 with PROJECT = BTFM, VERSION = 1.11, LABEL = RetirementReleaseTicket, PARENT_PAGE = [paste the parent page link]
+```
+
+If you leave inputs out, Rovo asks for them, sometimes as a question card. It then shows "Ready to build: BTFM-13034 …". Reply **yes** and approve the copy. You should get a new page, "Release 1.11 – DRAFT (Rovo)", with the blue banner headings.
+
+*If the copy fails* ("Requested resource was not found", or a page without the blue banners): delete that page, then open **Release Template v1.0** → **⋯** → **Copy**, name it "Release 1.11 – DRAFT" and click **Publish**.
 
 **Step 2 – Fill the page.** Click **Edit**, open **Ask Rovo**, and paste:
 

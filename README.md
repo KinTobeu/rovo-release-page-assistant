@@ -20,7 +20,8 @@ The assistant reads Jira directly, so the page matches the current state of the 
 | --- | --- | --- |
 | PROJECT | Jira project key | BTFM |
 | VERSION | Release version, as in the release ticket title | 1.11 |
-| RELEASE_TICKET | The release ticket's key (title "Release VERSION", label RetirementReleaseTicket) | BTFM-13034 |
+| LABEL | Optional label on the release ticket | RetirementReleaseTicket |
+| RELEASE_TICKET | The release ticket's key; Rovo finds it in Step 1 | BTFM-13034 |
 | PARENT_PAGE | Link to a **published** page the new page goes under (no `edit-v2` or `draftShareId` in it) | Link to your Release Demo page |
 
 ## Step-by-step guide
@@ -33,17 +34,19 @@ The example uses Release 1.11. Replace the values with your own.
 Execute Release Doc Orchestrator v2 with PROJECT = BTFM, VERSION = 1.11, LABEL = RetirementReleaseTicket, PARENT_PAGE = [paste the parent page link]
 ```
 
-If you leave inputs out, Rovo asks for them, sometimes as a question card. It then shows "Ready to build: BTFM-13034 …". Reply **yes** and approve the copy. You should get a new page, "Release 1.11 – DRAFT (Rovo)", with the blue banner headings.
+If you leave inputs out, Rovo asks for them one by one (project, version, label, parent page), sometimes as a question card you can click. It then shows **"Ready to build: BTFM-13034: … · Parent page: …"** and waits. Reply **yes** and approve the copy. If a draft with that name already exists, Rovo offers "DRAFT 2" instead.
+
+You should get a link to a new page, "Release 1.11 – DRAFT (Rovo)", with the blue banner headings, plus a "Next" line telling you to run the Filler.
 
 *If the copy fails* ("Requested resource was not found", or a page without the blue banners): delete that page, then open **Release Template v1.0** → **⋯** → **Copy**, name it "Release 1.11 – DRAFT" and click **Publish**.
 
-**Step 2 – Fill the page.** Click **Edit**, open **Ask Rovo**, and paste:
+**Step 2 – Fill the page.** Open the new page from Rovo's link, click **Edit**, then open **Ask Rovo** from inside the editor and paste:
 
 ```
 Execute Release Doc Filler with PAGE = this page, PROJECT = BTFM, VERSION = 1.11, RELEASE_TICKET = BTFM-13034
 ```
 
-When Rovo finishes, click **Update**. You should see:
+Rovo replies with a run log such as `macros ✅ · links ✅ · post-live ✅ · placeholders ✅` and "Remaining placeholders: none". Check the page in the editor, then click **Update**. You should see:
 
 - Route to Live: 30 tasks, progress chart 25 Done / 1 In Progress
 - Useful Links: BTFM-13034, BTFM-13054, BTFM-13040, BTFM-13044, CHG2971779
@@ -59,6 +62,8 @@ Fill ONLY the "Release Note" table on this page by executing "Agent 06 – Relea
 Click **Update**. You should see 2 features: BTFM-13166 and BTFM-11952.
 
 **Step 4 – Review.** Check every "TBC" and "(draft – PO to confirm)" cell. Fix anything wrong, then rename the page without "DRAFT" and click **Update**.
+
+**Optional – Quality check.** Ask Rovo: `Execute "Agent 07 – QC Inspector" with PAGE = this page, RELEASE_TICKET = BTFM-13034`. It reports problems such as missing tasks or empty links but doesn't fix them.
 
 **If something goes wrong**
 

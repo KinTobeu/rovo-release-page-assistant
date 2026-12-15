@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReleaseDoc Orchestrator and RTL Automator</title>
+<meta name="claude:search" content="An animated presentation deck about a Rovo agent setup that builds Confluence release pages from Jira. The presenter clicks or uses arrow keys through slides with an animated assembly line, a count-up results slide, a page tree and a live idea board. Deep green slides with bright green highlights, like a keynote or HTML slide deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#012419;--deep:#023a29;--panel:#064a36;--green:#006a4d;--lime:#5fe39a;--mint:#c9f7dc;--ink:#f3fbf6;--dim:#a8c9b8;--line:rgba(201,247,220,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;overflow:hidden;background:var(--bg)}
+.bgfx{position:absolute;inset:-20%;background:radial-gradient(40% 50% at 80% 20%,rgba(0,106,77,.55),transparent 70%),radial-gradient(35% 45% at 10% 90%,rgba(95,227,154,.14),transparent 70%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-4%,3%) scale(1.06)}}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent);opacity:.35}
+.slide{position:absolute;inset:0;padding:90px 110px;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.slide.on{opacity:1;visibility:visible}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;margin:0;line-height:1.05;font-weight:700}
+h2{font-size:64px;margin-bottom:46px}
+h3{font-size:30px}
+.k{color:var(--lime)}
+.dim{color:var(--dim)}
+.a{opacity:0}
+.on .a{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.on .pop{animation-name:pop}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(160deg,rgba(6,74,54,.9),rgba(2,58,41,.75));border:1px solid var(--line);border-radius:22px;padding:30px 34px}
+.tag{font:600 17px Inter;color:var(--lime);margin-bottom:10px}
+/* chrome */
+#logo{position:absolute;top:34px;right:44px;width:170px;height:58px;border:2px dashed rgba(201,247,220,.35);border-radius:12px;display:grid;place-items:center;font:500 14px Inter;color:var(--dim);z-index:5;cursor:pointer;overflow:hidden}
+#logo img{max-width:100%;max-height:100%;object-fit:contain}
+#logo.has{border:0}
+#num{position:absolute;bottom:30px;right:46px;font:600 18px "Space Grotesk",Inter,sans-serif;color:var(--dim);z-index:5}
+#bar{position:absolute;left:0;bottom:0;height:5px;background:var(--lime);transition:width .5s;z-index:5}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;background:rgba(0,20,14,.96);border-top:2px solid var(--lime);padding:16px 26px;font-size:17px;display:none;z-index:9}
+#notes.show{display:block}
+#help{position:fixed;left:14px;bottom:10px;font-size:13px;color:#7fa290;z-index:8;opacity:.8}
+nav button{position:fixed;top:50%;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(2,58,41,.7);color:var(--ink);font-size:22px;cursor:pointer;z-index:8;opacity:.6;transition:opacity .2s}
+@media(hover:none){nav button{opacity:.9;width:44px;height:44px;top:auto;bottom:12px}#help{display:none}}
+nav button:hover,nav button:focus-visible{opacity:1;outline:2px solid var(--lime)}
+#prev{left:10px}#next{right:10px}
+/* s1 */
+.title{font-size:96px;letter-spacing:-1px;max-width:1200px}
+.title span{display:inline-block;opacity:0}
+.on .title span{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.sub{font-size:34px;color:var(--mint);margin-top:34px}
+.by{margin-top:70px;display:flex;gap:16px;align-items:center;font-size:20px;color:var(--dim)}
+.av{width:46px;height:46px;border-radius:50%;background:var(--green);display:grid;place-items:center;font:700 17px Inter;color:#fff;border:2px solid var(--lime)}
+.ring{position:absolute;right:-160px;bottom:-200px;width:780px;height:780px;border-radius:50%;border:2px solid rgba(95,227,154,.25)}
+.ring:after{content:"";position:absolute;inset:90px;border-radius:50%;border:2px solid rgba(95,227,154,.15)}
+.on .ring{animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dot{position:absolute;top:50%;left:-9px;width:18px;height:18px;border-radius:50%;background:var(--lime);box-shadow:0 0 30px var(--lime)}
+/* s2 problem */
+.two{display:grid;grid-template-columns:1.05fr 1fr;gap:70px;align-items:center}
+.page{background:#f4f7f5;color:#1b2a22;border-radius:16px;padding:28px 30px;height:520px;box-shadow:0 30px 80px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.page .ph{font:700 22px "Space Grotesk",Inter,sans-serif;margin-bottom:6px}
+.page .meta{font-size:13px;color:#6a7d72;margin-bottom:18px}
+.ln{font-size:15px;padding:8px 10px;border-radius:6px;margin-bottom:6px;background:#e3efe8;transition:all 1.2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateX(-30px)}
+.ln.in{opacity:1;transform:none}
+.page.stale .ln{background:#e6e6e6;color:#9a9a9a;filter:blur(.4px)}
+.paste{position:absolute;right:16px;top:16px;font:600 12px Inter;background:#006a4d;color:#fff;padding:5px 10px;border-radius:20px;opacity:0;transition:opacity .3s}
+.paste.in{opacity:1}
+.stamp{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-12deg) scale(1.6);border:4px solid #c0392b;color:#c0392b;font:700 30px "Space Grotesk",Inter,sans-serif;padding:6px 20px;border-radius:10px;opacity:0;transition:all .45s cubic-bezier(.3,1.6,.5,1)}
+.page.stale .stamp{opacity:.9;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+.pts{display:grid;gap:34px}
+.pt{font:700 40px/1.15 "Space Grotesk",Inter,sans-serif;padding-left:28px;border-left:4px solid var(--lime)}
+.pt small{display:block;font:400 19px Inter;color:var(--dim);margin-top:8px}
+/* s3 idea */
+.q{font:700 52px "Space Grotesk",Inter,sans-serif;color:var(--dim)}
+.big{font:700 84px/1.02 "Space Grotesk",Inter,sans-serif;margin:18px 0 40px}
+.eq{display:flex;align-items:center;gap:26px;margin-top:20px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px;font:600 22px Inter}
+.robot{width:300px;height:300px;margin:auto;position:relative}
+.on .robot{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+/* s4 factory */
+.line{position:relative;margin-top:10px}
+.track{display:grid;grid-template-columns:repeat(9,1fr);gap:12px;position:relative}
+.st{background:var(--deep);border:1px solid var(--line);border-radius:16px;padding:16px 12px;height:150px;display:flex;flex-direction:column;justify-content:space-between;transition:all .35s}
+.st b{font:700 26px "Space Grotesk",Inter,sans-serif;color:var(--dim)}
+.st span{font:500 15px/1.25 Inter}
+.st.lit{background:var(--green);border-color:var(--lime);box-shadow:0 0 40px rgba(95,227,154,.35);transform:translateY(-6px)}
+.st.lit b{color:var(--mint)}
+.st.qc{border-style:dashed}
+.st.you{background:#0b3d2e}
+.belt{height:10px;margin:22px 0 0;border-radius:6px;background:repeating-linear-gradient(90deg,#0b5a42 0 22px,#033526 22px 44px);background-size:44px 10px}
+.run .belt{animation:belt .6s linear infinite}
+@keyframes belt{to{background-position:44px 0}}
+.doc{position:absolute;top:-70px;left:0;width:54px;height:64px;background:#f4f7f5;border-radius:6px;transition:left .55s cubic-bezier(.5,0,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.doc:before{content:"";position:absolute;inset:12px 10px auto;height:4px;background:#9bb;box-shadow:0 10px #9bb,0 20px #9bb,0 30px #9bb}
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+.roles .card{padding:22px 24px}
+.roles h3{font-size:25px;margin-bottom:6px}
+.roles p{margin:0;color:var(--dim);font-size:17px}
+.btn{white-space:nowrap;font:600 18px Inter;background:var(--lime);color:#012419;border:0;border-radius:40px;padding:12px 26px;cursor:pointer;min-height:44px}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start}
+.tick{position:absolute;right:-6px;top:-86px;width:70px;height:70px;border-radius:50%;background:var(--lime);color:#012419;display:grid;place-items:center;font:700 40px Inter;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+.tick.in{transform:scale(1)}
+/* s5 laps */
+.laps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;position:relative}
+.lap{height:400px;display:flex;flex-direction:column}
+.lap .n{font:700 110px/1 "Space Grotesk",Inter,sans-serif;color:var(--lime)}
+.lap h3{font-size:42px;margin:30px 0 20px}
+.lap p{font-size:23px;color:var(--mint);margin:0}
+.lap .who{margin-top:auto;font-size:16px;color:var(--dim)}
+.prog{height:6px;background:var(--deep);border-radius:4px;margin-top:40px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--lime)}
+.on .prog i{animation:fill 3.2s 1s ease-in-out forwards}
+@keyframes fill{to{width:100%}}
+/* s6 demo */
+.center{display:grid;place-items:center;text-align:center;height:100%}
+.demo{font:700 150px/1 "Space Grotesk",Inter,sans-serif;letter-spacing:-3px}
+.pulse{display:inline-block;width:22px;height:22px;border-radius:50%;background:#ff4d4d;margin-right:14px;vertical-align:middle}
+.on .pulse{animation:pl 1.4s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 16px rgba(255,77,77,0)}0%{box-shadow:0 0 0 0 rgba(255,77,77,.6)}}
+.steps{display:flex;gap:18px;justify-content:center;margin-top:50px}
+/* s7 results */
+.res{display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:center}
+.nine{font:700 330px/.85 "Space Grotesk",Inter,sans-serif;color:var(--lime);text-shadow:0 0 80px rgba(95,227,154,.35)}
+.secs{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:26px}
+.secs i{height:46px;border-radius:8px;background:var(--deep);border:1px solid var(--line);transition:all .3s}
+.secs i.in{background:var(--lime);box-shadow:0 0 20px rgba(95,227,154,.5)}
+.wins{display:grid;gap:26px}
+.win{display:flex;gap:22px;align-items:center;font:700 38px/1.15 "Space Grotesk"}
+.win em{font-style:normal;width:54px;height:54px;flex:none;border-radius:50%;background:var(--green);border:2px solid var(--lime);display:grid;place-items:center;font:700 26px Inter;color:var(--lime)}
+/* s8 gotchas */
+.got{display:grid;grid-template-columns:1fr 1.6fr;gap:24px;height:560px}
+.hero{background:var(--lime);color:#012419;border-radius:24px;padding:40px;display:flex;flex-direction:column}
+.hero .t{font:700 104px/.95 "Space Grotesk",Inter,sans-serif;margin:16px 0}
+.hero small{margin-top:auto;font:600 22px Inter}
+.gr{display:grid;grid-template-rows:1fr 1fr;gap:24px}
+.gr2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.gr h3{font-size:36px}
+.gr p{font-size:21px;color:var(--mint);margin:12px 0 0}
+/* s9 limits */
+.lim{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.prop{background:linear-gradient(140deg,var(--lime),#2fbf78);color:#012419;border-radius:26px;padding:50px;height:430px;display:flex;flex-direction:column}
+.prop .tag{color:#013d2b}
+.prop h3{font-size:58px;margin-top:20px}
+/* s10 tree */
+.tree{position:relative;height:560px}
+.tree svg{position:absolute;inset:0;width:100%;height:100%}
+.tree path{fill:none;stroke:var(--lime);stroke-width:3;stroke-dasharray:600;stroke-dashoffset:600}
+.on .tree path{animation:draw 1.2s ease forwards;animation-delay:var(--d)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.node{position:absolute;width:360px;text-align:center;padding:24px;border-radius:20px;background:var(--panel);border:1px solid var(--line);font:700 28px "Space Grotesk",Inter,sans-serif;transform:translateX(-50%)}
+.node small{display:block;font:500 16px Inter;color:var(--dim);margin-top:6px}
+.node.p{background:var(--green);border:2px solid var(--lime);width:420px;font-size:36px}
+.soon{position:absolute;right:0;top:-6px;font:600 18px Inter;color:#012419;background:var(--lime);padding:8px 18px;border-radius:30px}
+/* s11 takeaways */
+.tk{display:grid;gap:30px;margin-top:20px}
+.tkr{display:grid;grid-template-columns:330px 1fr;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+.tkr b{font:700 76px/1 "Space Grotesk",Inter,sans-serif;color:var(--lime)}
+.tkr span{font:700 42px "Space Grotesk"}
+/* s12 ideas */
+.ideas{margin-top:40px;display:grid;grid-template-columns:.95fr 1.05fr;gap:56px;height:600px}
+.ask{font:700 60px/1.05 "Space Grotesk",Inter,sans-serif;margin:18px 0 26px}
+form{display:grid;gap:12px;margin-top:22px}
+label{font:600 15px Inter;color:var(--dim)}
+input{font:16px Inter;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--deep);color:var(--ink);width:100%;min-height:44px}
+input:focus{outline:2px solid var(--lime)}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.board{background:rgba(2,58,41,.6);border:1px solid var(--line);border-radius:24px;padding:24px;overflow:auto;position:relative}
+.board h3{font-size:22px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.stickies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sticky{background:var(--mint);color:#012419;border-radius:14px;padding:16px;animation:pop .45s cubic-bezier(.3,1.6,.5,1);position:relative}
+.sticky b{display:block;font:700 19px/1.2 "Space Grotesk",Inter,sans-serif;margin-bottom:8px;padding-right:24px}
+.sticky span{font-size:14px;display:inline-block;background:rgba(0,106,77,.15);padding:3px 9px;border-radius:20px;margin:2px 4px 0 0}
+.sticky button{position:absolute;right:8px;top:6px;border:0;background:none;font-size:18px;cursor:pointer;color:#035;width:28px;height:28px}
+.empty{grid-column:1/-1;color:var(--dim);font-size:17px;padding:30px 4px}
+.roles2{display:flex;flex-wrap:wrap;gap:14px}.roles2 .chip{font-size:24px;padding:18px 26px}
+.aim{margin-top:36px;background:linear-gradient(140deg,var(--lime),#2fbf78);color:#012419;border-radius:24px;padding:34px 38px;font:700 40px/1.12 "Space Grotesk",Inter,sans-serif}
+.thanks{position:absolute;left:110px;bottom:70px;font:700 26px "Space Grotesk",Inter,sans-serif;color:var(--mint)}
+.ghost{background:none;border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:6px 14px;font:500 14px Inter;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.a,.title span,.ln{opacity:1!important;transform:none!important}.tree path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="bgfx"></div><div class="grid"></div>
+<div id="logo" title="Click or drop an image to add your logo">Your logo here</div>
+
+<!-- 1 TITLE -->
+<section class="slide" data-notes="Hi everyone. Today I want to show you how we turned release pages from a copy-paste job into a one-click job, using Rovo agents built from plain Confluence pages.">
+  <div class="ring"><div class="dot"></div></div>
+  <div style="margin-top:110px">
+    <div class="tag a" style="--d:.1s;font-size:20px">Rovo on Confluence</div>
+    <h1 class="title" id="ttl">ReleaseDoc Orchestrator and RTL Automator</h1>
+    <div class="sub a" style="--d:1.4s">From copy-paste to one-click release pages</div>
+    <div class="by a" style="--d:1.8s"><div class="av">AR</div>By Aravind Ravi</div>
+  </div>
+</section>
+
+<!-- 2 PROBLEM -->
+<section class="slide" data-notes="Our release pages start with a lot of manual copying from Jira. Once we copy the text, it can drift away from what Jira says now. It is like rebuilding the same page by hand every time, even though most of the assembly steps stay the same.">
+  <h2 class="a">The problem</h2>
+  <div class="two">
+    <div class="page a" id="fake" style="--d:.2s">
+      <div class="paste" id="pst">Ctrl + V</div>
+      <div class="ph">Release page</div>
+      <div class="meta">Copied from Jira by hand</div>
+      <div id="lns"></div>
+      <div class="stamp">OUT OF DATE</div>
+    </div>
+    <div class="pts">
+      <div class="pt a" style="--d:.6s">Release pages are manual copy-paste from Jira</div>
+      <div class="pt a" style="--d:1.6s">Text goes stale<small>Jira moves on, the page doesn't</small></div>
+      <div class="pt a" style="--d:2.6s">Same work every release</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 IDEA -->
+<section class="slide" data-notes="In this workflow, the Confluence pages hold the instructions and Rovo follows them. Think of each page as a station's job sheet, rather than a new agent built in Rovo Studio. One clear instruction set per page keeps each job small and understandable.">
+  <h2 class="a">The idea</h2>
+  <div class="two" style="grid-template-columns:1.3fr 1fr">
+    <div>
+      <div class="q a" style="--d:.3s">No Rovo Studio?</div>
+      <div class="big a k" style="--d:.8s">Turn Confluence pages into agents</div>
+      <div class="eq a" style="--d:1.4s"><div class="chip">Confluence pages hold the instructions</div></div>
+    </div>
+    <div style="text-align:center">
+      <svg class="robot a pop" style="--d:1s" viewBox="0 0 200 200" aria-hidden="true">
+        <rect x="40" y="18" width="110" height="140" rx="12" fill="#f4f7f5"/>
+        <path d="M128 18v24h22" fill="#cfe9dc"/>
+        <g fill="#006a4d"><rect x="58" y="52" width="70" height="8" rx="4"/><rect x="58" y="72" width="56" height="8" rx="4"/><rect x="58" y="92" width="64" height="8" rx="4"/></g>
+        <circle cx="140" cy="148" r="38" fill="#5fe39a"/>
+        <rect x="116" y="132" width="48" height="34" rx="12" fill="#012419"/>
+        <circle cx="130" cy="149" r="5" fill="#5fe39a"/><circle cx="150" cy="149" r="5" fill="#5fe39a"/>
+        <rect x="137" y="104" width="6" height="12" fill="#5fe39a"/>
+      </svg>
+      <div class="a" style="--d:1.6s;font:700 34px 'Space Grotesk',Inter,sans-serif;margin-top:6px">Each page = one instruction set</div>
+      <div class="a dim" style="--d:2s;font-size:24px;margin-top:10px">Rovo follows them</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 FACTORY -->
+<section class="slide" id="fac" data-notes="The agent pages are the factory stations, and each one fills a section. The orchestrator is the manager who sends work through those stations in order, while the release template is the mould that keeps the shape. Agent 07 does a quality check first, and then you are the inspector who makes the final human check before the page is ready.">
+  <div class="hdr"><h2 class="a" style="margin-bottom:70px">How it works</h2><button class="btn a" style="--d:.4s;margin-right:200px" id="runBtn">Run the line again</button></div>
+  <div class="line a" style="--d:.3s">
+    <div class="track" id="track"></div>
+    <div class="belt"></div>
+    <div class="doc" id="doc"></div>
+    <div class="tick" id="tick">✓</div>
+  </div>
+  <div class="roles">
+    <div class="card a" style="--d:.6s"><div class="tag">Mould</div><h3>Release template</h3><p>Keeps the layout</p></div>
+    <div class="card a" style="--d:.8s"><div class="tag">Stations</div><h3>Agent pages</h3><p>Each fills one section</p></div>
+    <div class="card a" style="--d:1s"><div class="tag">Manager</div><h3>Orchestrator</h3><p>Runs stations in order</p></div>
+    <div class="card a" style="--d:1.2s"><div class="tag">Inspectors</div><h3>Agent 07, then you</h3><p>QC check, then final human check</p></div>
+  </div>
+</section>
+
+<!-- 5 LAPS -->
+<section class="slide" data-notes="First, open the orchestrator's instruction page and ask Rovo to follow it to copy the release template. Next, open the new release page in Edit mode and run the filler to complete it, continuing after any approval pause. Finally, run Agent 06 for the feature summaries and review the result, just as you would inspect the car.">
+  <h2 class="a">The 3 laps</h2>
+  <div class="laps">
+    <div class="card lap a" style="--d:.3s"><div class="n">1</div><h3>Build</h3><p>Orchestrator copies the template</p><div class="who">Release Doc Orchestrator</div></div>
+    <div class="card lap a" style="--d:.7s"><div class="n">2</div><h3>Fill</h3><p>Filler completes the page in Edit mode</p><div class="who">Release Doc Filler</div></div>
+    <div class="card lap a" style="--d:1.1s"><div class="n">3</div><h3>Release Note</h3><p>Agent 06 writes feature summaries</p><div class="who">Agent 06 – Release Note</div></div>
+  </div>
+  <div class="prog a" style="--d:.9s"><i></i></div>
+  <div class="a dim" style="--d:1.4s;font-size:24px;margin-top:22px">Build the page. Fill it in Edit mode. Then write the feature summaries.</div>
+</section>
+
+<!-- 6 DEMO -->
+<section class="slide" data-notes="Let's drive the three laps on a real release page. I'll show the template copy, the fill in Edit mode and Agent 06 writing the feature summaries. Watch for the approval pauses and the page's update time, then we'll check the final content together.">
+  <div class="center"><div>
+    <div class="a" style="--d:.1s;font:600 24px Inter;color:var(--lime)"><span class="pulse"></span>Live demo</div>
+    <div class="demo a" style="--d:.4s">Let's drive</div>
+    <div class="steps">
+      <div class="chip a" style="--d:.9s">1 · Build</div>
+      <div class="chip a" style="--d:1.1s">2 · Fill</div>
+      <div class="chip a" style="--d:1.3s">3 · Release Note</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 7 RESULTS -->
+<section class="slide" id="resS" data-notes="In the result described in our brief, the assistant filled all nine sections and kept the layout. It also produced a page that was more up to date than the manual version, leaving out items that had been pulled from the release. We'll use the live page to check those findings together rather than treating completion as a guarantee.">
+  <h2 class="a">Results</h2>
+  <div class="res">
+    <div class="a" style="--d:.2s">
+      <div class="nine" id="nine">0</div>
+      <div style="font:700 40px 'Space Grotesk',Inter,sans-serif;margin-top:10px">All sections filled</div>
+      <div class="secs" id="secs"></div>
+    </div>
+    <div class="wins">
+      <div class="win a" style="--d:2.2s"><em>✓</em>Layout kept</div>
+      <div class="win a" style="--d:2.6s"><em>✓</em>More up to date than the manual page</div>
+      <div class="win a" style="--d:3s"><em>✓</em>Pulled items left out</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 GOTCHAS -->
+<section class="slide" data-notes="Keep the page in Edit mode for the fill, and expect Rovo to stop after approvals. When it pauses, give it the next instruction so the work continues. 'Updated just now' is a useful sign that the page changed, but it is not proof that every detail is correct. Check every TBC and draft cell before calling the page finished.">
+  <h2 class="a">Gotchas</h2>
+  <div class="got">
+    <div class="hero a pop" style="--d:.3s"><div style="font:700 34px 'Space Grotesk'">Use</div><div class="t">Edit mode</div><small>For the fill lap</small></div>
+    <div class="gr">
+      <div class="card a" style="--d:.7s"><h3>Rovo stops after approvals</h3><p>Continue after each pause</p></div>
+      <div class="gr2">
+        <div class="card a" style="--d:1s"><div class="tag">Proof</div><h3>“Updated just now”</h3></div>
+        <div class="card a" style="--d:1.3s"><div class="tag">Final check</div><h3>Every TBC / draft cell</h3></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 LIMITS -->
+<section class="slide" data-notes="The inspector still has a job, and differences in release naming need attention each time. The proposed next improvement is a standard Feature description template. A more consistent job sheet should give Agent 06 clearer material to work from, and we can test that in a future release.">
+  <h2 class="a">Limits &amp; next steps</h2>
+  <div class="lim">
+    <div>
+      <div class="tag a" style="--d:.2s;font-size:24px">Still needs you</div>
+      <div class="pt a" style="--d:.5s;margin:30px 0 40px">Human review still needed</div>
+      <div class="pt a" style="--d:.9s">Naming differs between releases</div>
+    </div>
+    <div class="prop a pop" style="--d:1.2s"><div class="tag">Proposal</div><h3>Standard Feature description template</h3><div style="margin-top:auto;font:600 20px Inter">Clearer material for Agent 06</div></div>
+  </div>
+</section>
+
+<!-- 10 NEXT VERSION -->
+<section class="slide" data-notes="Here's what's coming next. The team asked for one release to produce four pages: a Scope page as the parent, with Production Deployment, Go/No-Go and Service Intro sitting under it. Same factory, same stations, just a bigger order. Stay tuned for the next version.">
+  <div class="hdr"><h2 class="a">Next version: one release, four pages</h2></div>
+  <div class="tree a" style="--d:.1s">
+    <span class="soon a" style="--d:2.4s">Stay tuned</span>
+    <svg viewBox="0 0 1380 560" preserveAspectRatio="none" aria-hidden="true">
+      <path style="--d:.7s" d="M690 140 C690 260 230 240 230 360"/>
+      <path style="--d:.9s" d="M690 140 L690 360"/>
+      <path style="--d:1.1s" d="M690 140 C690 260 1150 240 1150 360"/>
+    </svg>
+    <div class="node p a pop" style="--d:.3s;left:50%;top:20px">Scope page<small style="color:var(--mint)">Parent</small></div>
+    <div class="node a pop" style="--d:1.5s;left:16.7%;top:370px">Production Deployment</div>
+    <div class="node a pop" style="--d:1.7s;left:50%;top:370px">Go / No-Go</div>
+    <div class="node a pop" style="--d:1.9s;left:83.3%;top:370px">Service Intro</div>
+  </div>
+</section>
+
+<!-- 11 TAKEAWAYS -->
+<section class="slide" data-notes="The main win is less repetitive work on the release page. Jira supplies the live data for the run, and humans keep control through approvals and the final review. Think of the assistant as help on the assembly line, with you still responsible for the finished page.">
+  <h2 class="a">Key takeaways</h2>
+  <div class="tk">
+    <div class="tkr a" style="--d:.3s"><b>Work</b><span>Saves repetitive work</span></div>
+    <div class="tkr a" style="--d:.7s"><b>Data</b><span>Data comes live from Jira</span></div>
+    <div class="tkr a" style="--d:1.1s"><b>Control</b><span>Humans stay in control</span></div>
+  </div>
+</section>
+
+<!-- AIM -->
+<section class="slide" data-notes="Engineers have loads of ways to fix their own problems. We can build a tool in an afternoon. But POs, line managers, release managers, technical managers and the business side, the people running the day-to-day, don't get that help as often. That's what I want to change. Along with the engineering side, I want to use AI to make your daily work easier. So, what's slowing you down?">
+  <h2 class="a">Not just for engineers</h2>
+  <div class="two" style="grid-template-columns:1fr 1.15fr;gap:60px">
+    <div>
+      <div class="pt a" style="--d:.3s;margin-bottom:34px">Engineers can build tools for their own problems<small>Often in an afternoon</small></div>
+      <div class="pt a" style="--d:.8s">The day-to-day side deserves them too<small>Business operations, planning, releases, reporting</small></div>
+    </div>
+    <div>
+      <div class="roles2">
+        <div class="chip a pop" style="--d:1.2s">Product Owners</div>
+        <div class="chip a pop" style="--d:1.35s">Line managers</div>
+        <div class="chip a pop" style="--d:1.5s">Release managers</div>
+        <div class="chip a pop" style="--d:1.65s">Technical managers</div>
+        <div class="chip a pop" style="--d:1.8s">Business teams</div>
+        <div class="chip a pop" style="--d:1.95s">Engineers</div>
+      </div>
+      <div class="aim a" style="--d:2.4s"><div class="tag" style="color:#013d2b">My aim</div>Use AI to make everyone's daily work easier, not just engineering's</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 YOUR TURN -->
+<section class="slide" data-notes="This whole thing started as one idea from our PO. So now it's your turn to drive. What's slowing your team down? Tell me three things: what the task is, how often you do it, and how long it takes. I'll collect them on our Automation Ideas page and pick the ones worth building first. Thank you, and happy to take questions.">
+  <div class="ideas">
+    <div>
+      <div class="tag a" style="--d:.1s;font-size:20px">Your turn to drive</div>
+      <div class="ask a" style="--d:.3s">This started as one idea from our PO.<br><span class="k">What's slowing your team down?</span></div>
+      <div class="a dim" style="--d:.6s;font-size:19px">Every idea goes onto our Automation Ideas page in Confluence.</div>
+      <form id="ideaF" class="a" style="--d:.8s" autocomplete="off">
+        <label for="iT">What's the task?</label><input id="iT" placeholder="e.g. Weekly test summary for the release" required>
+        <div class="row3">
+          <div><label for="iO">How often?</label><input id="iO" placeholder="e.g. Every sprint"></div>
+          <div><label for="iL">How long does it take?</label><input id="iL" placeholder="e.g. 2 hours"></div>
+        </div>
+        <div><button class="btn" type="submit">Add to the board</button></div>
+      </form>
+    </div>
+    <div class="board a" style="--d:.5s">
+      <h3>Ideas from the room <button class="ghost" id="clr" type="button">Clear</button></h3>
+      <div class="stickies" id="stk"></div>
+    </div>
+  </div>
+  <div class="thanks a" style="--d:1.2s">Thank you · Q&amp;A</div>
+</section>
+
+<div id="num"></div><div id="bar"></div>
+</div>
+<nav><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></nav>
+<div id="notes"></div>
+<div id="help">← → or tap / swipe to move · N notes · F full screen</div>
+<input type="file" id="logoIn" accept="image/*" hidden>
+
+<script>
+{
+const stage=document.getElementById('stage');
+const S=[...document.querySelectorAll('.slide')];
+const notes=document.getElementById('notes');
+let cur=-1,timers=[];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+// title letters
+const ttl=document.getElementById('ttl');
+ttl.innerHTML=ttl.textContent.split(' ').map((w,i)=>`<span style="animation-delay:${.3+i*.12}s">${w}</span>`).join(' ');
+
+// factory stations
+const ST=[['Mould','Release template'],['01','Release Ticket Finder'],['02','Useful Links'],['03','Route to Live Tasks'],['04','Post Live Support'],['05','Placeholders'],['06','Release Note'],['07','QC Inspector'],['You','Final sign-off']];
+const track=document.getElementById('track');
+track.innerHTML=ST.map((s,i)=>`<div class="st${i==7?' qc':''}${i==8?' you':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+const secs=document.getElementById('secs');secs.innerHTML='<i></i>'.repeat(9);
+
+const later=(f,t)=>timers.push(setTimeout(f,t));
+function clear(){timers.forEach(clearTimeout);timers=[]}
+
+function runLine(){
+  const fac=document.getElementById('fac'),doc=document.getElementById('doc'),tick=document.getElementById('tick');
+  const sts=[...track.children];
+  sts.forEach(s=>s.classList.remove('lit'));tick.classList.remove('in');
+  doc.style.transition='none';doc.style.left='0px';void doc.offsetWidth;doc.style.transition='';
+  fac.classList.add('run');
+  sts.forEach((s,i)=>later(()=>{
+    doc.style.left=(s.offsetLeft+s.offsetWidth/2-27)+'px';
+    later(()=>s.classList.add('lit'),350);
+  },700+i*650));
+  later(()=>{tick.classList.add('in');fac.classList.remove('run')},700+ST.length*650+300);
+}
+document.getElementById('runBtn').onclick=()=>{clear();runLine()};
+
+function problem(){
+  const L=['Release scope: copied from Jira','Ticket list: pasted 12 rows','Useful links: pasted','Route to Live tasks: retyped','Post live support: copied from last release','Release notes: rewritten by hand'];
+  const box=document.getElementById('lns'),pg=document.getElementById('fake'),pst=document.getElementById('pst');
+  pg.classList.remove('stale');box.innerHTML=L.map(l=>`<div class="ln">${l}</div>`).join('');
+  [...box.children].forEach((el,i)=>later(()=>{pst.classList.add('in');el.classList.add('in');later(()=>pst.classList.remove('in'),300)},700+i*420));
+  later(()=>pg.classList.add('stale'),700+L.length*420+1400);
+}
+
+function results(){
+  const n=document.getElementById('nine'),bars=[...secs.children];
+  bars.forEach(b=>b.classList.remove('in'));n.textContent='0';
+  for(let i=1;i<=9;i++)later(()=>{n.textContent=i;bars[i-1].classList.add('in')},400+i*170);
+}
+
+const enter={1:problem,3:()=>later(runLine,900),6:results};
+
+function go(i){
+  i=Math.max(0,Math.min(S.length-1,i));if(i===cur)return;
+  clear();
+  S.forEach((s,k)=>s.classList.toggle('on',k===i));
+  cur=i;
+  document.getElementById('num').textContent=String(i+1).padStart(2,'0')+' / '+S.length;
+  document.getElementById('bar').style.width=((i+1)/S.length*100)+'%';
+  notes.textContent=S[i].dataset.notes||'';
+  if(location.hash!=='#s'+(i+1))history.replaceState(null,'','#s'+(i+1));
+  enter[i]&&enter[i]();
+}
+const typing=()=>/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+addEventListener('keydown',e=>{
+  if(typing())return;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key.toLowerCase()==='n')notes.classList.toggle('show');
+  else if(e.key.toLowerCase()==='f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}}
+});
+document.getElementById('prev').onclick=()=>go(cur-1);
+let sx=null,sy=null;
+addEventListener('touchstart',e=>{if(typing())return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1))},{passive:true});
+stage.addEventListener('click',e=>{if(e.target.closest('button,input,form,#logo,.board,label,a'))return;const r=stage.getBoundingClientRect();go(cur+((e.clientX-r.left)>r.width*0.35?1:-1))});
+document.getElementById('next').onclick=()=>go(cur+1);
+
+// logo spot
+const logo=document.getElementById('logo'),li=document.getElementById('logoIn');
+function setLogo(src){logo.innerHTML='';const im=new Image();im.src=src;im.alt='Logo';logo.appendChild(im);logo.classList.add('has')}
+const saved=store.get('rdo-logo');if(saved)setLogo(saved);
+function readLogo(f){if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{setLogo(r.result);store.set('rdo-logo',r.result)};r.readAsDataURL(f)}
+logo.onclick=()=>li.click();li.onchange=()=>readLogo(li.files[0]);
+logo.ondragover=e=>e.preventDefault();logo.ondrop=e=>{e.preventDefault();readLogo(e.dataTransfer.files[0])};
+
+// ideas board
+const stk=document.getElementById('stk');
+let ideas=[];try{ideas=JSON.parse(store.get('rdo-ideas')||'[]')}catch(e){ideas=[]}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(){
+  stk.innerHTML=ideas.length?ideas.map((d,i)=>`<div class="sticky"><button data-i="${i}" aria-label="Remove idea">×</button><b>${esc(d.t)}</b>${d.o?`<span>${esc(d.o)}</span>`:''}${d.l?`<span>${esc(d.l)}</span>`:''}</div>`).join(''):'<div class="empty">Ideas you hear in the room show up here.</div>';
+  store.set('rdo-ideas',JSON.stringify(ideas));
+}
+document.getElementById('ideaF').onsubmit=e=>{e.preventDefault();const t=iT.value.trim();if(!t)return;ideas.unshift({t,o:iO.value.trim(),l:iL.value.trim()});iT.value=iO.value=iL.value='';draw();iT.focus()};
+stk.onclick=e=>{const b=e.target.closest('button');if(b){ideas.splice(+b.dataset.i,1);draw()}};
+document.getElementById('clr').onclick=()=>{ideas=[];draw()};
+draw();
+
+const h=parseInt((location.hash.match(/^#s(\d+)$/)||[])[1]);
+go(h?h-1:0);
+}
+</script>
+</body>
+</html>

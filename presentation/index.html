@@ -38,6 +38,10 @@ h3{font-size:30px}
 #bar{position:absolute;left:0;bottom:0;height:5px;background:var(--lime);transition:width .5s;z-index:5}
 #notes{position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;background:rgba(0,20,14,.96);border-top:2px solid var(--lime);padding:16px 26px;font-size:17px;display:none;z-index:9}
 #notes.show{display:block}
+#fsBtn{position:fixed;top:12px;left:12px;z-index:10;font:600 15px Inter,sans-serif;background:var(--lime);color:#012419;border:0;border-radius:30px;padding:10px 18px;min-height:44px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#fsBtn:focus-visible{outline:3px solid #fff}
+body.fs #fsBtn{opacity:0}body.fs #fsBtn:hover{opacity:1}
+#toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#012419;border:1px solid var(--lime);color:var(--ink);padding:12px 20px;border-radius:12px;font:15px Inter,sans-serif;z-index:11;display:none;max-width:90vw;text-align:center}
 #help{position:fixed;left:14px;bottom:10px;font-size:13px;color:#7fa290;z-index:8;opacity:.8}
 nav button{position:fixed;top:50%;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(2,58,41,.7);color:var(--ink);font-size:22px;cursor:pointer;z-index:8;opacity:.6;transition:opacity .2s}
 @media(hover:none){nav button{opacity:.9;width:44px;height:44px;top:auto;bottom:12px}#help{display:none}}
@@ -52,7 +56,11 @@ nav button:hover,nav button:focus-visible{opacity:1;outline:2px solid var(--lime
 .av{width:46px;height:46px;border-radius:50%;background:var(--green);display:grid;place-items:center;font:700 17px Inter;color:#fff;border:2px solid var(--lime)}
 .ring{position:absolute;right:-160px;bottom:-200px;width:780px;height:780px;border-radius:50%;border:2px solid rgba(95,227,154,.25)}
 .ring:after{content:"";position:absolute;inset:90px;border-radius:50%;border:2px solid rgba(95,227,154,.15)}
-.on .ring{animation:spin 40s linear infinite}
+.orbit{position:absolute;inset:-2px;border-radius:50%}
+.on .orbit{animation:spin 9s linear infinite}
+.orbit2{position:absolute;inset:88px;border-radius:50%}
+.on .orbit2{animation:spin 14s linear infinite reverse}
+.dot2{position:absolute;top:50%;right:-7px;width:12px;height:12px;border-radius:50%;background:var(--mint);box-shadow:0 0 20px var(--mint)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .dot{position:absolute;top:50%;left:-9px;width:18px;height:18px;border-radius:50%;background:var(--lime);box-shadow:0 0 30px var(--lime)}
 /* s2 problem */
@@ -178,7 +186,8 @@ input:focus{outline:2px solid var(--lime)}
 .aim{margin-top:36px;background:linear-gradient(140deg,var(--lime),#2fbf78);color:#012419;border-radius:24px;padding:34px 38px;font:700 40px/1.12 "Space Grotesk",Inter,sans-serif}
 .thanks{position:absolute;left:110px;bottom:70px;font:700 26px "Space Grotesk",Inter,sans-serif;color:var(--mint)}
 .ghost{background:none;border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:6px 14px;font:500 14px Inter;cursor:pointer}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.a,.title span,.ln{opacity:1!important;transform:none!important}.tree path{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.on .a{animation-name:fadeonly!important}.bgfx{animation:none}}
+@keyframes fadeonly{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -188,7 +197,7 @@ input:focus{outline:2px solid var(--lime)}
 
 <!-- 1 TITLE -->
 <section class="slide" data-notes="Hi everyone. Today I want to show you how we turned release pages from a copy-paste job into a one-click job, using Rovo agents built from plain Confluence pages.">
-  <div class="ring"><div class="dot"></div></div>
+  <div class="ring"><div class="orbit"><div class="dot"></div></div><div class="orbit2"><div class="dot2"></div></div></div>
   <div style="margin-top:110px">
     <div class="tag a" style="--d:.1s;font-size:20px">Rovo on Confluence</div>
     <h1 class="title" id="ttl">ReleaseDoc Orchestrator and RTL Automator</h1>
@@ -405,6 +414,7 @@ input:focus{outline:2px solid var(--lime)}
 </div>
 <nav><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></nav>
 <div id="notes"></div>
+<button id="fsBtn" aria-label="Present full screen">⛶ Present</button><div id="toast"></div>
 <div id="help">← → or tap / swipe to move · N notes · F full screen</div>
 <input type="file" id="logoIn" accept="image/*" hidden>
 
@@ -480,9 +490,24 @@ addEventListener('keydown',e=>{
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
   else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
   else if(e.key.toLowerCase()==='n')notes.classList.toggle('show');
-  else if(e.key.toLowerCase()==='f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}}
+  else if(e.key.toLowerCase()==='f')toggleFS();
 });
 document.getElementById('prev').onclick=()=>go(cur-1);
+const fsBtn=document.getElementById('fsBtn'),toast=document.getElementById('toast');
+function say(t){toast.textContent=t;toast.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>toast.style.display='none',3500)}
+function toggleFS(){
+  const d=document,el=d.documentElement;
+  const on=d.fullscreenElement||d.webkitFullscreenElement;
+  try{
+    if(on){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+    const req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(!req){say('Full screen isn\'t supported on this phone. Turn it sideways for the biggest view.');return}
+    const r=req.call(el);if(r&&r.catch)r.catch(()=>say('Full screen was blocked here. Open the deck in its own tab, then press Present.'));
+  }catch(x){say('Full screen was blocked here. Open the deck in its own tab, then press Present.')}
+}
+fsBtn.onclick=toggleFS;
+const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);document.body.classList.toggle('fs',on);fsBtn.textContent=on?'✕ Exit':'⛶ Present';setTimeout(fit,50)};
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 let sx=null,sy=null;
 addEventListener('touchstart',e=>{if(typing())return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1))},{passive:true});
